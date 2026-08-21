@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Stock Analytics</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+    <!-- ======================================================
+         HEADER
+         ====================================================== -->
+
+    <header class="header">
+
+        <div>
+
+            <div class="eyebrow">
+                MARKET ANALYTICS
+            </div>
+
+            <h1>
+                Correlation & Beta
+            </h1>
+
+            <p>
+                Multi-asset portfolio analysis
+            </p>
+
+        </div>
+
+
+        <div class="header-actions">
+
+            <button
+                id="themeToggle"
+                class="theme-button"
+                type="button"
+            >
+                ☀ Light
+            </button>
+
+
+            <div class="status">
+
+                <span class="status-dot"></span>
+
+                Database connected
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- ======================================================
+         ANALYSIS SETUP
+         ====================================================== -->
+
+    <section class="panel">
+
+        <div class="panel-header">
+
+            <div>
+
+                <h2>
+                    Analysis Setup
+                </h2>
+
+                <span>
+                    Configure asset groups and market asset
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- ==================================================
+             GROUPS HEADER
+             ================================================== -->
+
+        <div class="groups-header">
+
+            <div>
+
+                <h3>
+                    Asset Groups
+                </h3>
+
+                <span>
+                    Add multiple groups of assets
+                </span>
+
+            </div>
+
+
+            <button
+                id="addGroupButton"
+                class="secondary-button"
+                type="button"
+            >
+                + Add Group
+            </button>
+
+        </div>
+
+
+        <!-- ==================================================
+             GROUPS
+             ================================================== -->
+
+        <div id="groups"></div>
+
+
+        <!-- ==================================================
+             CONTROLS
+             ================================================== -->
+
+        <div class="controls-grid">
+
+
+            <!-- MARKET ASSET -->
+
+            <div class="field">
+
+                <label>
+                    Market Asset
+                </label>
+
+                <input
+                    id="benchmark"
+                    placeholder="Например SPY"
+                    autocomplete="off"
+                    autocorrect="off"
+                    autocapitalize="characters"
+                    spellcheck="false"
+                >
+
+                <span class="field-hint">
+                    Benchmark из базы данных
+                </span>
+
+            </div>
+
+
+            <!-- MARKET MOVE -->
+
+            <div class="field">
+
+                <label>
+                    Market Move
+                </label>
+
+                <div class="percent-input">
+
+                    <input
+                        id="benchmarkMove"
+                        type="number"
+                        step="0.1"
+                        value="1.0"
+                        placeholder="0.8"
+                    >
+
+                    <span>%</span>
+
+                </div>
+
+                <span class="field-hint">
+                    Ожидаемое движение Market Asset
+                </span>
+
+            </div>
+
+
+            <!-- PERIOD -->
+
+            <div class="field">
+
+                <label>
+                    Analysis Period
+                </label>
+
+                <select id="period">
+
+                    <option value="2w">
+                        2 Weeks
+                    </option>
+
+                    <option value="1m">
+                        1 Month
+                    </option>
+
+                    <option value="3m">
+                        3 Months
+                    </option>
+
+                    <option value="6m">
+                        6 Months
+                    </option>
+
+                    <option value="ytd">
+                        YTD
+                    </option>
+
+                    <option value="1y" selected>
+                        1 Year
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <!-- ==================================================
+             CALCULATE
+             ================================================== -->
+
+        <button
+            class="calculate-button"
+            id="calculateButton"
+            type="button"
+        >
+
+            <span>
+                Calculate Analysis
+            </span>
+
+        </button>
+
+
+        <div id="error"></div>
+
+
+        <div id="loading">
+
+            <div class="spinner"></div>
+
+            Calculating...
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================================
+         RESULTS
+         ====================================================== -->
+
+    <section
+        id="results"
+        class="results"
+    >
+
+
+        <!-- ==================================================
+             RESULTS HEADER
+             ================================================== -->
+
+        <div class="results-header">
+
+            <div>
+
+                <div class="eyebrow">
+                    ANALYSIS RESULTS
+                </div>
+
+                <h2>
+                    Portfolio Overview
+                </h2>
+
+            </div>
+
+
+            <div
+                id="benchmarkLabel"
+                class="benchmark-label"
+            ></div>
+
+        </div>
+
+
+        <!-- ==================================================
+             ANALYSIS INFO
+             ================================================== -->
+
+        <div class="analysis-info">
+
+            <div class="info-item">
+
+                <span>
+                    Period
+                </span>
+
+                <strong id="resultPeriod">
+                    —
+                </strong>
+
+            </div>
+
+
+            <div class="info-item">
+
+                <span>
+                    Market Asset
+                </span>
+
+                <strong id="resultBenchmark">
+                    —
+                </strong>
+
+            </div>
+
+
+            <div class="info-item">
+
+                <span>
+                    Start
+                </span>
+
+                <strong id="periodStart">
+                    —
+                </strong>
+
+            </div>
+
+
+            <div class="info-item">
+
+                <span>
+                    End
+                </span>
+
+                <strong id="periodEnd">
+                    —
+                </strong>
+
+            </div>
+
+
+            <div class="info-item">
+
+                <span>
+                    Market Move
+                </span>
+
+                <strong id="resultMarketMove">
+                    —
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- ==================================================
+             CORRELATION
+             ================================================== -->
+
+        <div class="result-panel">
+
+            <div class="result-panel-header">
+
+                <div>
+
+                    <h2>
+                        Pearson Correlation Matrix
+                    </h2>
+
+                    <p>
+                        Close-to-close daily returns
+                    </p>
+
+                </div>
+
+
+                <div class="legend">
+
+                    <span>−1</span>
+
+                    <div class="gradient"></div>
+
+                    <span>+1</span>
+
+                </div>
+
+            </div>
+
+
+            <div class="matrix-wrapper">
+
+                <table
+                    id="correlationMatrix"
+                    class="matrix"
+                ></table>
+
+            </div>
+
+        </div>
+
+
+        <!-- ==================================================
+             BETA
+             ================================================== -->
+
+        <div class="result-panel">
+
+            <div class="result-panel-header">
+
+                <div>
+
+                    <h2>
+                        Beta Matrix
+                    </h2>
+
+                    <p>
+                        Covariance(asset, market) ÷ variance(market)
+                    </p>
+
+                </div>
+
+
+                <div
+                    id="betaBenchmark"
+                    class="metric-label"
+                ></div>
+
+            </div>
+
+
+            <div class="matrix-wrapper">
+
+                <table
+                    id="betaMatrix"
+                    class="matrix beta-matrix"
+                ></table>
+
+            </div>
+
+        </div>
+
+
+        <!-- ==================================================
+             EXPECTED RANGE
+             ================================================== -->
+
+        <div class="result-panel">
+
+            <div class="result-panel-header">
+
+                <div>
+
+                    <h2>
+                        Expected Range
+                    </h2>
+
+                    <p>
+                        Expected movement based on individual asset move and beta
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table class="data-table">
+
+               <thead>
+<tr>
+
+    <th
+        class="tooltip-header"
+        data-tooltip-title="Asset"
+        data-tooltip-text="Тикер анализируемого актива."
+    >
+        Asset
+    </th>
+
+
+    <th
+        class="tooltip-header"
+        data-tooltip-title="Beta"
+        data-tooltip-text="Насколько сильно актив исторически двигался относительно Market Asset. Например, Beta = 2.0 означает: при движении benchmark на 1% акция в среднем двигалась примерно на 2%.
+ Рассчитывается как Covariance(Asset, Market) ÷ Variance(Market)."
+    >
+        Beta
+    </th>
+
+
+    <th
+        class="tooltip-header"
+        data-tooltip-title="Market Move"
+        data-tooltip-text="Ожидаемое движение benchmark, заданное пользователем. Например: SPY +0.8%."
+    >
+        Market Move
+    </th>
+
+
+    <th
+        class="tooltip-header"
+        data-tooltip-title="Expected Move"
+        data-tooltip-text="Расчётное движение акции по формуле: Market Move × Beta. Например: SPY +0.8% × NVDA Beta 2.25 = ожидаемое движение NVDA +1.8%."
+    >
+        Expected Move
+    </th>
+
+
+    <th
+        class="tooltip-header"
+        data-tooltip-title="Actual Move"
+        data-tooltip-text="Фактическое движение актива, введённое пользователем индивидуально для этого тикера."
+    >
+        Actual Move
+    </th>
+
+
+    <th
+        class="tooltip-header"
+        data-tooltip-title="Difference"
+        data-tooltip-text="Разница между фактическим и ожидаемым движением: Actual Move −  Expected Move. Положительное значение = акция выросла/двинулась сильнее ожидания, отрицательное = слабее."
+    >
+        Difference
+    </th>
+
+
+    <th
+        class="tooltip-header"
+        data-tooltip-title="Normalized"
+        data-tooltip-text="Показывает, насколько Difference велик относительно обычной дневной волатильности акции. Формула: Difference ÷ Volatility. Например -0.20 означает, что отклонение от ожидаемого движения составляет -0.2σ."
+    >
+        Normalized
+    </th>
+
+
+    <th
+        class="tooltip-header"
+        data-tooltip-title="Volatility"
+        data-tooltip-text="Историческая close-to-close дневная волатильность актива. Рассчитывается как стандартное отклонение дневных доходностей."
+    >
+        Volatility
+    </th>
+
+
+    <th
+        class="tooltip-header"
+        data-tooltip-title="Residual Volatility"
+        data-tooltip-text=" Волатильность той части движения акции, которую Beta + движение benchmark не объясняют. Проще говоря — насколько акция обычно отклоняется от своей beta-модели, объясняемым Beta × Market Return."
+    >
+        Residual Volatility
+    </th>
+
+
+    <th
+        class="tooltip-header"
+        data-tooltip-title="Observations"
+        data-tooltip-text="Количество совместных торговых наблюдений, использованных для расчёта."
+    >
+        Observations
+    </th>
+
+</tr>
+</thead>
+
+
+                    <tbody
+                        id="expectedRangeTable"
+                    ></tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<script
+    src="{{ url_for('static', filename='app.js') }}"
+></script>
+
+</body>
+
+</html>
